@@ -38,6 +38,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -133,6 +134,24 @@ def log(message: str) -> None:
         print(f"[{time.monotonic() - _STARTED:6.1f}s] {message}", file=sys.stderr, flush=True)
     except (OSError, ValueError):
         pass
+
+
+def watch_starter() -> Callable[[], bool]:
+    """A function that tells whether the process that started this one ended.
+
+    Packaged as a one-file exe, the process the launcher starts only unpacks
+    and runs this one. A launcher that stops waiting (Cancel) ends that
+    process and nothing else: this one would go on waiting beside a browser
+    window nobody is waiting for. So it stops when its starter is gone."""
+    starter = os.getppid()
+    if os.name != "nt":
+        return lambda: os.getppid() != starter
+    import _winapi
+    try:
+        handle = _winapi.OpenProcess(_winapi.SYNCHRONIZE, False, starter)
+    except OSError:
+        return lambda: False                # it cannot be watched: wait as before
+    return lambda: _winapi.WaitForSingleObject(handle, 0) == _winapi.WAIT_OBJECT_0
 
 
 # ------------------------------------------------------------------ proxy
@@ -482,6 +501,7 @@ def run_check(challenge_id: str, script_url: str, proxy: Proxy | None,
     if browser is None:
         raise CheckError("no Edge or Chrome found (set GFLESS_BROWSER to a Chromium browser)")
 
+    starter_gone = watch_starter()
     html = PAGE.format(script=script_url, origin=WIDGET_ORIGIN, challenge=challenge_id,
                        locale=widget_locale(locale))
     page = Page(html)
@@ -503,6 +523,8 @@ def run_check(challenge_id: str, script_url: str, proxy: Proxy | None,
                 break
             if page.window_gone() and not page.done.wait(1.0):
                 raise CheckError(f"the browser window was closed before the check ended ({page.summary()})")
+            if starter_gone():
+                raise CheckError(f"the launcher stopped waiting for the check ({page.summary()})")
         if not page.done.is_set():
             raise CheckError(f"the check did not finish in {wait_seconds:.0f} s ({page.summary()})")
         # Let the window close itself before anything is killed.
@@ -551,8 +573,14 @@ def read_request(text: str) -> dict:
 
 
 def emit(status: str, detail: str) -> None:
-    if sys.stdout is not None:
+    """The verdict, one JSON line on stdout. Like `log`, it never raises: a
+    launcher that is gone took the pipe with it."""
+    if sys.stdout is None:
+        return
+    try:
         print(json.dumps({"status": status, "detail": detail}), flush=True)
+    except (OSError, ValueError):
+        pass
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -572,6 +600,12 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_ERROR
     except KeyboardInterrupt:
         emit("error", "interrupted")
+        return EXIT_ERROR
+    except Exception as error:  # noqa: BLE001 - the last line of defence
+        # Packaged without a console, an error nobody catches pops up as a
+        # traceback window on the user's desktop: report it like any other.
+        log(f"[-] unexpected error: {error!r}")
+        emit("error", f"unexpected error: {error!r}")
         return EXIT_ERROR
     status = result.get("status", "failed")
     detail = result.get("detail", "")

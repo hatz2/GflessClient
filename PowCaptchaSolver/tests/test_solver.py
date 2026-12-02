@@ -7,6 +7,7 @@ import io
 import json
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -252,6 +253,44 @@ class LogTest(unittest.TestCase):
         with patch.object(solver.sys, "stderr", None):
             solver.log("hello")
 
+    def test_the_verdict_never_raises(self):
+        class Broken(io.StringIO):
+            def write(self, _text):
+                raise OSError(22, "Invalid argument")
+
+        with patch.object(solver.sys, "stdout", Broken()):
+            solver.emit("error", "nobody reads this")
+        with patch.object(solver.sys, "stdout", None):
+            solver.emit("error", "nobody reads this")
+
+    def test_an_unexpected_error_is_a_verdict_not_a_traceback(self):
+        out = io.StringIO()
+        with patch.object(solver.sys, "stdin", io.StringIO('{"challengeId": "c1", "script": "x"}')),                 patch.object(solver, "run_check", side_effect=RuntimeError("boom")),                 redirect_stdout(out):
+            self.assertEqual(solver.main([]), solver.EXIT_ERROR)
+        verdict = json.loads(out.getvalue())
+        self.assertEqual(verdict["status"], "error")
+        self.assertIn("boom", verdict["detail"])
+
+
+class StarterTest(unittest.TestCase):
+    def test_a_living_starter_is_not_gone(self):
+        self.assertFalse(solver.watch_starter()())
+
+    @unittest.skipUnless(os.name == "nt", "the starter is watched through a process handle on Windows")
+    def test_a_starter_that_ended_is_gone(self):
+        starter = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"],
+                                   stdin=subprocess.PIPE)
+        try:
+            with patch.object(solver.os, "getppid", return_value=starter.pid):
+                gone = solver.watch_starter()
+            self.assertFalse(gone())
+            starter.kill()
+            starter.wait(timeout=10)
+            self.assertTrue(gone())
+        finally:
+            starter.kill()
+            starter.stdin.close()
+
 
 class FakeBrowserTest(unittest.TestCase):
     """run_check with a "browser" that exits at once (python with unknown
@@ -279,6 +318,15 @@ class FakeBrowserTest(unittest.TestCase):
     def test_an_early_process_exit_is_not_a_closed_window(self):
         with self.assertRaisesRegex(solver.CheckError, "did not finish"):
             solver.run_check("c1", solver.WIDGET_ORIGIN + "/w.js", None, wait_seconds=2)
+
+    def test_the_check_stops_when_its_starter_is_gone(self):
+        # What Cancel in the launcher leaves behind: the process it started is
+        # ended, this one must not go on waiting until the timeout.
+        started = time.monotonic()
+        with patch.object(solver, "watch_starter", return_value=lambda: time.monotonic() - started > 1.0):
+            with self.assertRaisesRegex(solver.CheckError, "stopped waiting"):
+                solver.run_check("c1", solver.WIDGET_ORIGIN + "/w.js", None, wait_seconds=30)
+        self.assertLess(time.monotonic() - started, 15)
 
     def test_a_window_closed_by_hand_is_reported(self):
         def live_then_close():
