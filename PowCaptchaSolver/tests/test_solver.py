@@ -7,6 +7,7 @@ import io
 import json
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -211,6 +212,85 @@ class PageTest(unittest.TestCase):
         self.assertIn("window.close()", solver.PAGE)
         self.assertIn('fetch("/ping"', solver.PAGE)
 
+    def test_page_fetches_the_widget_script_after_the_pings_start(self):
+        # A stalled script download must not keep the page from pinging and
+        # from reporting progress.
+        self.assertLess(solver.PAGE.index('fetch("/ping"'), solver.PAGE.index('script.src = "{script}"'))
+        self.assertIn('"/progress"', solver.PAGE)
+        self.assertIn("script.onerror", solver.PAGE)
+
+    def test_page_progress_is_recorded_and_summarised(self):
+        html = solver.PAGE.format(script=solver.WIDGET_ORIGIN + "/widget.js", origin=solver.WIDGET_ORIGIN,
+                                  challenge="abc", locale="en-GB")
+        page = solver.Page(html)
+        try:
+            self.assertEqual(page.summary(), "the browser never asked for the page")
+            conn = http.client.HTTPConnection("127.0.0.1", page.port, timeout=5)
+            conn.request("GET", "/")
+            conn.getresponse().read()
+            self.assertEqual(page.summary(), "the page was served but its script never ran")
+            conn.request("POST", "/ping", body="")
+            conn.getresponse().read()
+            self.assertEqual(page.summary(), "the page is alive but reported no progress")
+            conn.request("POST", "/progress", body=json.dumps({"event": "downloading the widget script"}),
+                         headers={"Content-Type": "application/json"})
+            self.assertEqual(conn.getresponse().status, 204)
+            self.assertEqual(page.progress, ["downloading the widget script"])
+            self.assertEqual(page.summary(), "last progress: downloading the widget script")
+        finally:
+            page.close()
+
+
+class LogTest(unittest.TestCase):
+    def test_log_never_raises(self):
+        class Broken(io.StringIO):
+            def write(self, _text):
+                # What a pipe whose other end is gone raises on Windows.
+                raise OSError(22, "Invalid argument")
+
+        with patch.object(solver.sys, "stderr", Broken()):
+            solver.log("hello")
+        with patch.object(solver.sys, "stderr", None):
+            solver.log("hello")
+
+    def test_the_verdict_never_raises(self):
+        class Broken(io.StringIO):
+            def write(self, _text):
+                raise OSError(22, "Invalid argument")
+
+        with patch.object(solver.sys, "stdout", Broken()):
+            solver.emit("error", "nobody reads this")
+        with patch.object(solver.sys, "stdout", None):
+            solver.emit("error", "nobody reads this")
+
+    def test_an_unexpected_error_is_a_verdict_not_a_traceback(self):
+        out = io.StringIO()
+        with patch.object(solver.sys, "stdin", io.StringIO('{"challengeId": "c1", "script": "x"}')),                 patch.object(solver, "run_check", side_effect=RuntimeError("boom")),                 redirect_stdout(out):
+            self.assertEqual(solver.main([]), solver.EXIT_ERROR)
+        verdict = json.loads(out.getvalue())
+        self.assertEqual(verdict["status"], "error")
+        self.assertIn("boom", verdict["detail"])
+
+
+class StarterTest(unittest.TestCase):
+    def test_a_living_starter_is_not_gone(self):
+        self.assertFalse(solver.watch_starter()())
+
+    @unittest.skipUnless(os.name == "nt", "the starter is watched through a process handle on Windows")
+    def test_a_starter_that_ended_is_gone(self):
+        starter = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"],
+                                   stdin=subprocess.PIPE)
+        try:
+            with patch.object(solver.os, "getppid", return_value=starter.pid):
+                gone = solver.watch_starter()
+            self.assertFalse(gone())
+            starter.kill()
+            starter.wait(timeout=10)
+            self.assertTrue(gone())
+        finally:
+            starter.kill()
+            starter.stdin.close()
+
 
 class FakeBrowserTest(unittest.TestCase):
     """run_check with a "browser" that exits at once (python with unknown
@@ -238,6 +318,15 @@ class FakeBrowserTest(unittest.TestCase):
     def test_an_early_process_exit_is_not_a_closed_window(self):
         with self.assertRaisesRegex(solver.CheckError, "did not finish"):
             solver.run_check("c1", solver.WIDGET_ORIGIN + "/w.js", None, wait_seconds=2)
+
+    def test_the_check_stops_when_its_starter_is_gone(self):
+        # What Cancel in the launcher leaves behind: the process it started is
+        # ended, this one must not go on waiting until the timeout.
+        started = time.monotonic()
+        with patch.object(solver, "watch_starter", return_value=lambda: time.monotonic() - started > 1.0):
+            with self.assertRaisesRegex(solver.CheckError, "stopped waiting"):
+                solver.run_check("c1", solver.WIDGET_ORIGIN + "/w.js", None, wait_seconds=30)
+        self.assertLess(time.monotonic() - started, 15)
 
     def test_a_window_closed_by_hand_is_reported(self):
         def live_then_close():
