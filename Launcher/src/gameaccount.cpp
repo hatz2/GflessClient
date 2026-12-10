@@ -1,19 +1,22 @@
 #include "gameaccount.h"
 #include "gameforgeaccount.h"
+#include "serverselection.h"
 
 GameAccount::GameAccount(GameforgeAccount *gameforgeAcc, const QString &gameAccName, const QString &gameAccId)
-    : GameAccount(gameforgeAcc, gameAccName, gameAccId, gameAccName, 0, 0, 0, 0, false)
+    : GameAccount(gameforgeAcc, gameAccName, gameAccId, gameAccName, 0, QString(), 0, 0, false)
 {
 
 }
 
-GameAccount::GameAccount(GameforgeAccount *gameforgeAcc, const QString &gameAccName, const QString &gameAccId, const QString &fakeName, int serverLoc, int serverIndex, int channelIndex, int slotIndex, bool login)
+GameAccount::GameAccount(GameforgeAccount *gameforgeAcc, const QString &gameAccName, const QString &gameAccId,
+                         const QString &fakeName, int serverLoc, const QString &serverSelection, int channelIndex,
+                         int slotIndex, bool login)
     : gfAcc(gameforgeAcc)
     , name(gameAccName)
     , id(gameAccId)
     , displayName(fakeName)
     , serverLocation(serverLoc)
-    , server(serverIndex)
+    , server(serverSelection)
     , channel(channelIndex)
     , slot(slotIndex)
     , autoLogin(login)
@@ -52,7 +55,7 @@ int GameAccount::getServerLocation() const
     return serverLocation;
 }
 
-int GameAccount::getServer() const
+const QString &GameAccount::getServer() const
 {
     return server;
 }
@@ -77,7 +80,7 @@ void GameAccount::setServerLocation(int newServerLocation)
     serverLocation = newServerLocation;
 }
 
-void GameAccount::setServer(int newServer)
+void GameAccount::setServer(const QString &newServer)
 {
     server = newServer;
 }
@@ -102,7 +105,13 @@ QString GameAccount::toString() const
     QString output;
 
     if (autoLogin) {
-        output += "Server: " + QString::number(server + 1);
+        bool isIndex = false;
+        const int serverIndex = server.toInt(&isIndex);
+        if (isIndex && serverIndex >= 0 && serverIndex < ServerSelection::indexCount)
+            output += ServerSelection::indexLabel(serverIndex);
+        else
+            output += QStringLiteral("Server: ") +
+                      (server.isEmpty() ? QStringLiteral("Select a server") : server);
         output += " | Ch: " + QString::number(channel + 1);
         output += " | Char: ";
 

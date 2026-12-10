@@ -75,6 +75,7 @@ HEADERS += \
     src/auth/credentialprotection.h \
     src/processchecker.h \
     src/profile.h \
+    src/serverselection.h \
     src/gui/settingsdialog.h \
     src/syncnetworkaccessmanager.h
 

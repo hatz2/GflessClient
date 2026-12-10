@@ -70,6 +70,11 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -151,6 +156,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameStructures\NostaleString.h" />
+    <ClInclude Include="GameStructures\ServerName.h" />
     <ClInclude Include="GameStructures\TCharacterSelectWidget.h" />
     <ClInclude Include="GameStructures\TEWButtonWidget.h" />
     <ClInclude Include="GameStructures\TEWGraphicButtonWidget.h" />

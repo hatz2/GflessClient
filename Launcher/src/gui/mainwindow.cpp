@@ -98,7 +98,7 @@ void MainWindow::loadSettings()
 
     defaultAutoLogin = settings.value("default_autologin", false).toBool();
     defaultServerLocation = settings.value("default_serverlocation", 0).toInt();
-    defaultServer = settings.value("default_server", 0).toInt();
+    defaultServer = settings.value("default_server").toString();
     defaultChannel = settings.value("default_channel", 0).toInt();
     defaultCharacter = settings.value("default_character", 0).toInt();
 
@@ -247,7 +247,7 @@ void MainWindow::loadAccountProfiles(const QString &path)
             QString id = settings.value("id", "").toString();
             QString displayName = settings.value("display_name", "").toString();
             int serverLocation = settings.value("server_location", "").toInt();
-            int server = settings.value("server", "").toInt();
+            const QString server = settings.value("server").toString();
             int channel = settings.value("channel", "").toInt();
             int character = settings.value("character", "").toInt();
             bool autoLogin = settings.value("auto_login", false).toBool();
@@ -264,7 +264,8 @@ void MainWindow::loadAccountProfiles(const QString &path)
             if (gfacc == nullptr)
                 continue;
 
-            GameAccount gameAcc(gfacc, accountName, id, displayName, serverLocation, server, channel, character, autoLogin);
+            GameAccount gameAcc(gfacc, accountName, id, displayName, serverLocation, server, channel,
+                                character, autoLogin);
 
             profile->addAccount(gameAcc);
         }
@@ -714,7 +715,7 @@ void MainWindow::handleLocalConnection()
             output = QString::number(acc.getServerLocation()).toLocal8Bit();
 
         else if (message == "Server")
-            output = QString::number(acc.getServer()).toLocal8Bit();
+            output = acc.getServer().isEmpty() ? QByteArray("-") : acc.getServer().toUtf8();
 
         else if (message == "Channel")
             output = QString::number(acc.getChannel()).toLocal8Bit();
@@ -892,7 +893,7 @@ void MainWindow::showContextMenu(const QPoint& pos)
             EditMultipleProfileAccountsDialog dialog(
                 sharedAutoLogin ? firstAcc.getAutoLogin() : false,
                 sharedServerLocation ? firstAcc.getServerLocation() : 0,
-                sharedServer ? firstAcc.getServer() : 0,
+                sharedServer ? firstAcc.getServer() : QString(),
                 sharedChannel ? firstAcc.getChannel() : 0,
                 sharedCharacter ? firstAcc.getSlot() : 5,
                 this
@@ -902,7 +903,7 @@ void MainWindow::showContextMenu(const QPoint& pos)
 
             if (res == QDialog::Accepted) {
                 int serverLocation = dialog.getServerLocation();
-                int server = dialog.getServer();
+                const QString server = dialog.getServer();
                 int channel = dialog.getChannel();
                 int character = dialog.getCharacter();
                 bool login = dialog.getAutoLogin();
@@ -910,7 +911,8 @@ void MainWindow::showContextMenu(const QPoint& pos)
                 if (profileIndex == 0) { // Default profile
                     defaultAutoLogin = login;
                     defaultServerLocation = serverLocation;
-                    defaultServer = server;
+                    if (!server.isEmpty())
+                        defaultServer = server;
                     defaultChannel = channel;
 
                     if (character != 5)
@@ -923,7 +925,8 @@ void MainWindow::showContextMenu(const QPoint& pos)
                     GameAccount gameAcc = profile->getAccounts().at(row);
 
                     gameAcc.setServerLocation(serverLocation);
-                    gameAcc.setServer(server);
+                    if (!server.isEmpty())
+                        gameAcc.setServer(server);
                     gameAcc.setChannel(channel);
                     gameAcc.setSlot(character == 5 ? gameAcc.getSlot() : character);
                     gameAcc.setAutoLogin(login);

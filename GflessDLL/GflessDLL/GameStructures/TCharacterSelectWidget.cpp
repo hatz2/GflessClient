@@ -10,6 +10,9 @@ TCharacterSelectWidget* TCharacterSelectWidget::getInstance()
 		1
 	);
 
+	if (!patternAddress)
+		return nullptr;
+
 	DWORD address = patternAddress;
 	address = READ_PTR(address, 0);
 	address = READ_PTR(address, 0);

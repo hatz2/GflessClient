@@ -14,13 +14,14 @@ class EditMultipleProfileAccountsDialog : public QDialog
 public:
     explicit EditMultipleProfileAccountsDialog(QWidget *parent = nullptr);
 
-    explicit EditMultipleProfileAccountsDialog(bool login, int serverLoc, int serverIndex, int channelIndex, int characterIndex, QWidget* parent = nullptr);
+    explicit EditMultipleProfileAccountsDialog(bool login, int serverLoc, const QString &serverSelection,
+                                               int channelIndex, int characterIndex, QWidget* parent = nullptr);
 
     ~EditMultipleProfileAccountsDialog();
 
     bool getAutoLogin() const;
     int getServerLocation() const;
-    int getServer() const;
+    const QString &getServer() const;
     int getChannel() const;
     int getCharacter() const;
 
@@ -34,7 +35,7 @@ private:
 
     bool autoLogin;
     int serverLocation;
-    int server;
+    QString server;
     int channel;
     int character;
 };

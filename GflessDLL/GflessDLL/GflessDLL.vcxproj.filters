@@ -71,6 +71,9 @@
     <ClInclude Include="GameStructures\NostaleString.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
+    <ClInclude Include="GameStructures\ServerName.h">
+      <Filter>Archivos de encabezado</Filter>
+    </ClInclude>
     <ClInclude Include="NosmallDisabler.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>

@@ -1,4 +1,5 @@
 #include "editmultipleprofileaccountsdialog.h"
+#include "serverselection.h"
 #include "ui_editmultipleprofileaccountsdialog.h"
 
 EditMultipleProfileAccountsDialog::EditMultipleProfileAccountsDialog(QWidget *parent) :
@@ -6,15 +7,18 @@ EditMultipleProfileAccountsDialog::EditMultipleProfileAccountsDialog(QWidget *pa
     ui(new Ui::EditMultipleProfileAccountsDialog)
 {
     ui->setupUi(this);
+    ServerSelection::populateComboBox(*ui->serverComboBox);
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
 }
 
-EditMultipleProfileAccountsDialog::EditMultipleProfileAccountsDialog(bool login, int serverLoc, int serverIndex, int channelIndex, int characterIndex, QWidget *parent)
+EditMultipleProfileAccountsDialog::EditMultipleProfileAccountsDialog(bool login, int serverLoc,
+                                                                   const QString &serverSelection, int channelIndex,
+                                                                   int characterIndex, QWidget *parent)
     : EditMultipleProfileAccountsDialog(parent)
 {
     ui->loginCheckBox->setChecked(login);
     ui->serverLocationComboBox->setCurrentIndex(serverLoc);
-    ui->serverComboBox->setCurrentIndex(serverIndex);
+    ui->serverComboBox->setCurrentIndex(ui->serverComboBox->findData(serverSelection));
     ui->channelComboBox->setCurrentIndex(channelIndex);
     ui->characterComboBox->setCurrentIndex(characterIndex);
 }
@@ -41,7 +45,7 @@ void EditMultipleProfileAccountsDialog::on_addProfAccountButton_clicked()
 {
     autoLogin = ui->loginCheckBox->isChecked();
     serverLocation = ui->serverLocationComboBox->currentIndex();
-    server = ui->serverComboBox->currentIndex();
+    server = ui->serverComboBox->currentData().toString();
     channel = ui->channelComboBox->currentIndex();
     character = ui->characterComboBox->currentIndex();
 
@@ -58,7 +62,7 @@ int EditMultipleProfileAccountsDialog::getServerLocation() const
     return serverLocation;
 }
 
-int EditMultipleProfileAccountsDialog::getServer() const
+const QString &EditMultipleProfileAccountsDialog::getServer() const
 {
     return server;
 }

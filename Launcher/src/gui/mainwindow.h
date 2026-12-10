@@ -121,7 +121,7 @@ private:
     bool accountOperationInProgress = false;
     bool defaultAutoLogin = false;
     int defaultServerLocation = 0;
-    int defaultServer = 0;
+    QString defaultServer;
     int defaultChannel = 0;
     int defaultCharacter = 0;
 };
