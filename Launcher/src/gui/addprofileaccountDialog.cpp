@@ -1,6 +1,8 @@
 #include "addprofileaccountdialog.h"
 #include "ui_addprofileaccountdialog.h"
 
+#include <algorithm>
+
 bool AddProfileAccountDialog::autoLoginDefault = false;
 int AddProfileAccountDialog::serverLocationDefault = 0;
 int AddProfileAccountDialog::channelDefault = 0;
@@ -132,10 +134,14 @@ void AddProfileAccountDialog::on_gameforgeAccountComboBox_currentIndexChanged(in
 
     GameforgeAccount* acc = gfAccounts[index];
 
-    auto gameAccs = acc->getGameAccounts();
+    const auto& gameAccounts = acc->getGameAccounts();
+    auto accountIds = gameAccounts.keys();
+    std::stable_sort(accountIds.begin(), accountIds.end(), [&gameAccounts](const QString& leftId, const QString& rightId) {
+        return gameAccounts.value(leftId).compare(gameAccounts.value(rightId), Qt::CaseInsensitive) < 0;
+    });
 
-    for (auto it = gameAccs.begin(); it != gameAccs.end(); ++it) {
-        ui->gameAccountComboBox->addItem(it.value(), it.key());
+    for (const auto& accountId : std::as_const(accountIds)) {
+        ui->gameAccountComboBox->addItem(gameAccounts.value(accountId), accountId);
     }
 }
 
