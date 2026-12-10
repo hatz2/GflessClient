@@ -5,7 +5,7 @@
 class TLBSWidgetList
 {
 public:
-	class TLBSWidget* get(int i) const;
+	class TLBSWidget* get(uint32_t i) const;
 
 protected:
 	uint32_t vtable; //0x0000

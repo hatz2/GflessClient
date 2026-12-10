@@ -1,6 +1,6 @@
 #include "TLBSWidgetList.h"
 
-TLBSWidget* TLBSWidgetList::get(int i) const
+TLBSWidget* TLBSWidgetList::get(uint32_t i) const
 {
 	if (i < 0 || i >= size)
 		return nullptr;
