@@ -29,7 +29,7 @@ public:
 
     bool getAutoLogin() const;
 
-    int getServer() const;
+    const QString& getServerName() const;
 
     int getChannel() const;
 
@@ -51,9 +51,9 @@ private slots:
 private:
     static bool autoLoginDefault;
     static int serverLocationDefault;
-    static int serverDefault;
     static int channelDefault;
     static int characterDefault;
+    static QString serverNameDefault;
 
 
     Ui::AddProfileAccountDialog *ui;
@@ -62,9 +62,9 @@ private:
     QString accountName;
     QString pseudonym;
     QString id;
+    QString serverName;
     bool autoLogin;
     int serverLocation;
-    int server;
     int channel;
     int character;
 };

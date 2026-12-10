@@ -7,13 +7,13 @@ GameAccount::GameAccount(GameforgeAccount *gameforgeAcc, const QString &gameAccN
 
 }
 
-GameAccount::GameAccount(GameforgeAccount *gameforgeAcc, const QString &gameAccName, const QString &gameAccId, const QString &fakeName, int serverLoc, int serverIndex, int channelIndex, int slotIndex, bool login)
+GameAccount::GameAccount(GameforgeAccount *gameforgeAcc, const QString &gameAccName, const QString &gameAccId, const QString &fakeName, int serverLoc, const QString &serverName, int channelIndex, int slotIndex, bool login)
     : gfAcc(gameforgeAcc)
     , name(gameAccName)
     , id(gameAccId)
     , displayName(fakeName)
     , serverLocation(serverLoc)
-    , server(serverIndex)
+    , serverName(serverName)
     , channel(channelIndex)
     , slot(slotIndex)
     , autoLogin(login)
@@ -52,11 +52,6 @@ int GameAccount::getServerLocation() const
     return serverLocation;
 }
 
-int GameAccount::getServer() const
-{
-    return server;
-}
-
 int GameAccount::getChannel() const
 {
     return channel;
@@ -75,11 +70,6 @@ bool GameAccount::getAutoLogin() const
 void GameAccount::setServerLocation(int newServerLocation)
 {
     serverLocation = newServerLocation;
-}
-
-void GameAccount::setServer(int newServer)
-{
-    server = newServer;
 }
 
 void GameAccount::setChannel(int newChannel)
@@ -102,7 +92,7 @@ QString GameAccount::toString() const
     QString output;
 
     if (autoLogin) {
-        output += "Server: " + QString::number(server + 1);
+        output += "Server: " + serverName;
         output += " | Ch: " + QString::number(channel + 1);
         output += " | Char: ";
 
@@ -119,4 +109,14 @@ QString GameAccount::toString() const
     output += displayName;
 
     return output;
+}
+
+QString GameAccount::getServerName() const
+{
+    return serverName;
+}
+
+void GameAccount::setServerName(const QString &newServerName)
+{
+    serverName = newServerName;
 }

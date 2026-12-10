@@ -9,7 +9,7 @@ public:
     explicit GameAccount(class GameforgeAccount* gameforgeAcc, const QString& gameAccName, const QString& gameAccId);
 
     explicit GameAccount(class GameforgeAccount* gameforgeAcc, const QString& gameAccName, const QString& gameAccId,
-                         const QString& fakeName, int serverLoc, int serverIndex, int channelIndex, int slotIndex,
+                         const QString& fakeName, int serverLoc, const QString& serverName, int channelIndex, int slotIndex,
                          bool login);
 
     explicit GameAccount();
@@ -25,16 +25,16 @@ public:
 
     int getServerLocation() const;
 
-    int getServer() const;
     int getChannel() const;
     int getSlot() const;
     bool getAutoLogin() const;
+    QString getServerName() const;
 
     void setServerLocation(int newServerLocation);
-    void setServer(int newServer);
     void setChannel(int newChannel);
     void setSlot(int newSlot);
     void setAutoLogin(bool newAutoLogin);
+    void setServerName(const QString &newServerName);
 
     QString toString() const;
 
@@ -44,7 +44,7 @@ private:
     QString id;
     QString displayName;
     int serverLocation;
-    int server;
+    QString serverName;
     int channel;
     int slot;
     bool autoLogin;

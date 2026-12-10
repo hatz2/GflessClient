@@ -3,9 +3,9 @@
 
 bool AddProfileAccountDialog::autoLoginDefault = false;
 int AddProfileAccountDialog::serverLocationDefault = 0;
-int AddProfileAccountDialog::serverDefault = 0;
 int AddProfileAccountDialog::channelDefault = 0;
 int AddProfileAccountDialog::characterDefault = 0;
+QString AddProfileAccountDialog::serverNameDefault = "";
 
 AddProfileAccountDialog::AddProfileAccountDialog(const QVector<GameforgeAccount *> accounts, QWidget *parent) :
     QDialog(parent),
@@ -18,7 +18,6 @@ AddProfileAccountDialog::AddProfileAccountDialog(const QVector<GameforgeAccount 
     gfAccounts = accounts;
     autoLogin = false;
     serverLocation = 0;
-    server = 0;
     channel = 0;
     character = 0;
 
@@ -28,7 +27,7 @@ AddProfileAccountDialog::AddProfileAccountDialog(const QVector<GameforgeAccount 
 
     ui->loginCheckBox->setChecked(AddProfileAccountDialog::autoLoginDefault);
     ui->serverLocationComboBox->setCurrentIndex(AddProfileAccountDialog::serverLocationDefault);
-    ui->serverComboBox->setCurrentIndex(AddProfileAccountDialog::serverDefault);
+    ui->serverNameLineEdit->setText(AddProfileAccountDialog::serverNameDefault);
     ui->channelComboBox->setCurrentIndex(AddProfileAccountDialog::channelDefault);
     ui->characterComboBox->setCurrentIndex(AddProfileAccountDialog::characterDefault);
 }
@@ -53,7 +52,7 @@ AddProfileAccountDialog::AddProfileAccountDialog(const QVector<GameforgeAccount 
     ui->pseudonymLineEdit->setText(gameAccount.getDisplayName());
     ui->loginCheckBox->setChecked(gameAccount.getAutoLogin());
     ui->serverLocationComboBox->setCurrentIndex(gameAccount.getServerLocation());
-    ui->serverComboBox->setCurrentIndex(gameAccount.getServer());
+    ui->serverNameLineEdit->setText(gameAccount.getServerName());
     ui->channelComboBox->setCurrentIndex(gameAccount.getChannel());
     ui->characterComboBox->setCurrentIndex(gameAccount.getSlot());
 
@@ -77,7 +76,7 @@ void AddProfileAccountDialog::on_addProfAccountButton_clicked()
     pseudonym = ui->pseudonymLineEdit->text();
     autoLogin = ui->loginCheckBox->isChecked();
     serverLocation = ui->serverLocationComboBox->currentIndex();
-    server = ui->serverComboBox->currentIndex();
+    serverName = ui->serverNameLineEdit->text();
     channel = ui->channelComboBox->currentIndex();
     character = ui->characterComboBox->currentIndex();
     id = ui->gameAccountComboBox->currentData().toString();
@@ -93,7 +92,7 @@ void AddProfileAccountDialog::on_addProfAccountButton_clicked()
 
     AddProfileAccountDialog::autoLoginDefault = autoLogin;
     AddProfileAccountDialog::serverLocationDefault = serverLocation;
-    AddProfileAccountDialog::serverDefault = server;
+    AddProfileAccountDialog::serverNameDefault = serverName;
     AddProfileAccountDialog::channelDefault = channel;
     AddProfileAccountDialog::characterDefault = character;
 
@@ -115,7 +114,7 @@ void AddProfileAccountDialog::on_loginCheckBox_stateChanged(int arg1)
 {
     ui->serverLocationComboBox->setEnabled(arg1);
     ui->serverLocationLabel->setEnabled(arg1);
-    ui->serverComboBox->setEnabled(arg1);
+    ui->serverNameLineEdit->setEnabled(arg1);
     ui->serverLabel->setEnabled(arg1);
     ui->channelComboBox->setEnabled(arg1);
     ui->channelLabel->setEnabled(arg1);
@@ -165,9 +164,9 @@ int AddProfileAccountDialog::getChannel() const
     return channel;
 }
 
-int AddProfileAccountDialog::getServer() const
+const QString &AddProfileAccountDialog::getServerName() const
 {
-    return server;
+    return serverName;
 }
 
 bool AddProfileAccountDialog::getAutoLogin() const

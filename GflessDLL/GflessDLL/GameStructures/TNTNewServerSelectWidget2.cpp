@@ -1,5 +1,9 @@
 #include "TNTNewServerSelectWidget2.h"
 #include "../PatternScanner.h"
+#include "TEWListView.h"
+#include "TStringItem.h"
+#include "TStringList.h"
+#include <algorithm>
 
 TNTNewServerSelectWidget2* TNTNewServerSelectWidget2::getInstance()
 {
@@ -39,4 +43,31 @@ void TNTNewServerSelectWidget2::selectChannel(int channel)
 {
 	selectChannelButton->setSelectedIndex(channel);
 	selectChannelButton->click();
+}
+
+std::optional<int32_t> TNTNewServerSelectWidget2::findIndexOfServer(std::string serverName)
+{
+	if (serverListView == nullptr) {
+		return std::nullopt;
+	}
+
+	if (serverListView->stringList == nullptr) {
+		return std::nullopt;
+	}
+
+	for (int32_t i = 0; i < serverListView->stringList->size; ++i) {
+		TStringItem stringItem = serverListView->stringList->list[i];
+
+		std::string stringCopy(stringItem.string);
+
+		// Convert both strings to lower case
+		std::ranges::transform(stringCopy, stringCopy.begin(), [](unsigned char c) { return std::tolower(c); });
+		std::ranges::transform(serverName, serverName.begin(), [](unsigned char c) { return std::tolower(c); });
+
+		if (stringCopy.find(serverName) != std::string::npos) {
+			return i;
+		}
+	}
+
+	return std::nullopt;
 }

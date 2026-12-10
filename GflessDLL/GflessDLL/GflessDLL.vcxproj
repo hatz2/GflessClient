@@ -51,6 +51,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -68,6 +69,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -93,9 +95,15 @@
     <ClInclude Include="GameStructures\TCharacterSelectWidget.h" />
     <ClInclude Include="GameStructures\TEWButtonWidget.h" />
     <ClInclude Include="GameStructures\TEWGraphicButtonWidget.h" />
+    <ClInclude Include="GameStructures\TEWLabels.h" />
+    <ClInclude Include="GameStructures\TEWListView.h" />
+    <ClInclude Include="GameStructures\TEWStringListView.h" />
+    <ClInclude Include="GameStructures\TEWStringListViewCore.h" />
     <ClInclude Include="GameStructures\TLBSWidget.h" />
     <ClInclude Include="GameStructures\TLBSWidgetList.h" />
     <ClInclude Include="GameStructures\TNTNewServerSelectWidget2.h" />
+    <ClInclude Include="GameStructures\TStringItem.h" />
+    <ClInclude Include="GameStructures\TStringList.h" />
     <ClInclude Include="Hook.h" />
     <ClInclude Include="NosmallDisabler.h" />
     <ClInclude Include="PatternScanner.h" />

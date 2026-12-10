@@ -9,12 +9,12 @@ EditMultipleProfileAccountsDialog::EditMultipleProfileAccountsDialog(QWidget *pa
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
 }
 
-EditMultipleProfileAccountsDialog::EditMultipleProfileAccountsDialog(bool login, int serverLoc, int serverIndex, int channelIndex, int characterIndex, QWidget *parent)
+EditMultipleProfileAccountsDialog::EditMultipleProfileAccountsDialog(bool login, int serverLoc, QString serverName, int channelIndex, int characterIndex, QWidget *parent)
     : EditMultipleProfileAccountsDialog(parent)
 {
     ui->loginCheckBox->setChecked(login);
     ui->serverLocationComboBox->setCurrentIndex(serverLoc);
-    ui->serverComboBox->setCurrentIndex(serverIndex);
+    ui->serverNameLineEdit->setText(serverName);
     ui->channelComboBox->setCurrentIndex(channelIndex);
     ui->characterComboBox->setCurrentIndex(characterIndex);
 }
@@ -28,7 +28,7 @@ void EditMultipleProfileAccountsDialog::on_loginCheckBox_stateChanged(int arg1)
 {
     ui->serverLocationComboBox->setEnabled(arg1);
     ui->serverLocationLabel->setEnabled(arg1);
-    ui->serverComboBox->setEnabled(arg1);
+    ui->serverNameLineEdit->setEnabled(arg1);
     ui->serverLabel->setEnabled(arg1);
     ui->channelComboBox->setEnabled(arg1);
     ui->channelLabel->setEnabled(arg1);
@@ -41,7 +41,7 @@ void EditMultipleProfileAccountsDialog::on_addProfAccountButton_clicked()
 {
     autoLogin = ui->loginCheckBox->isChecked();
     serverLocation = ui->serverLocationComboBox->currentIndex();
-    server = ui->serverComboBox->currentIndex();
+    serverName = ui->serverNameLineEdit->text();
     channel = ui->channelComboBox->currentIndex();
     character = ui->characterComboBox->currentIndex();
 
@@ -58,9 +58,9 @@ int EditMultipleProfileAccountsDialog::getServerLocation() const
     return serverLocation;
 }
 
-int EditMultipleProfileAccountsDialog::getServer() const
+QString EditMultipleProfileAccountsDialog::getServerName() const
 {
-    return server;
+    return serverName;
 }
 
 int EditMultipleProfileAccountsDialog::getChannel() const
@@ -72,4 +72,3 @@ int EditMultipleProfileAccountsDialog::getCharacter() const
 {
     return character;
 }
-
