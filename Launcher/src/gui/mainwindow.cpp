@@ -864,6 +864,10 @@ void MainWindow::showContextMenu(const QPoint& pos)
     if (ui->accountsListWidget->selectedItems().count() > 1 || profileIndex == 0) {
         menu.addAction("Edit login information of all selected acccounts", this, [=]() {
             QList<QListWidgetItem*> selectedItems = ui->accountsListWidget->selectedItems();
+            if (selectedItems.count() <= 0) {
+                return;
+            }
+
             Profile* profile = profiles[profileIndex];
 
             // Check if the selected accounts have any field in common
