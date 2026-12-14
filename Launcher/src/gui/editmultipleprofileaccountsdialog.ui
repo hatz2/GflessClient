@@ -79,7 +79,11 @@
     </widget>
    </item>
    <item>
-    <widget class="QLineEdit" name="serverNameLineEdit"/>
+    <widget class="QLineEdit" name="serverNameLineEdit">
+     <property name="placeholderText">
+      <string>Undercity, Dragonveil, NosFire...</string>
+     </property>
+    </widget>
    </item>
    <item>
     <widget class="QLabel" name="channelLabel">
